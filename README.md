@@ -24,6 +24,7 @@ Removes programs the normal way or all the way. Pick a program and press **Unins
 - **Broken entries:** programs whose uninstaller is gone are grouped, and their leftovers can still be cleaned up.
 - **Safe:** a **restore point** first (on by default), every registry key and value saved to a `.reg` file before it's removed (double-click it to put them back), files sent to the **Recycle Bin**, and Windows, system and profile folders never offered. Anything another installed program uses (its folder, uninstaller or icon) is left alone.
 - **Export** the list as a web page or a CSV spreadsheet.
+- **Send feedback** from the sidebar: report a problem, ask a question or suggest an idea without leaving the app. You get a ticket number and a page to follow it, plus an answer by email if you leave an address. Diagnostic info (app version, system, whether it runs as administrator, and its settings) is included only if you leave it ticked, and you can read it first.
 - **pxd standard:** dark pxd title bar, remembers its window, one copy at a time, installed and kept up to date by **[pxd Toolkit](https://github.com/pxdtek/pxdToolkit)**.
 
 | Clean up | Batch uninstall |

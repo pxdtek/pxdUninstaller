@@ -204,6 +204,10 @@ public sealed partial class MainWindow : Window
             Start("explorer.exe", Text.Quote(Cli.BackupFolder));
         };
         foot.Children.Add(backups);
+        var feedback = new Button { Content = "Send feedback", Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Stretch };
+        ToolTip.SetTip(feedback, "Report a problem, ask a question or suggest an idea. You get a ticket to follow.");
+        feedback.Click += (_, _) => Feedback.Show(this);
+        foot.Children.Add(feedback);
         foot.Children.Add(new TextBlock { Text = $"Version {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}", Classes = { "muted" }, FontSize = 11, Margin = new Thickness(4, 2, 0, 0) });
         DockPanel.SetDock(foot, Dock.Bottom);
         dock.Children.Add(foot);

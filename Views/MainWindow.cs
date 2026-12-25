@@ -208,6 +208,13 @@ public sealed partial class MainWindow : Window
         ToolTip.SetTip(feedback, "Report a problem, ask a question or suggest an idea. You get a ticket to follow.");
         feedback.Click += (_, _) => Feedback.Show(this);
         foot.Children.Add(feedback);
+        var donate = new Button { Name = "DonateButton", Content = pxdStandard.pxdStore.DonateLabel, Classes = { "ghost" }, HorizontalAlignment = HorizontalAlignment.Stretch };
+        ToolTip.SetTip(donate, pxdStandard.pxdStore.DonateNote);
+        donate.Click += (_, _) =>
+        {
+            if (!pxdStandard.pxdStore.Donate()) ShowNotice("Couldn't open a browser. The page is " + pxdStandard.pxdStore.DonateUrl);
+        };
+        foot.Children.Add(donate);
         foot.Children.Add(new TextBlock { Text = $"Version {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}", Classes = { "muted" }, FontSize = 11, Margin = new Thickness(4, 2, 0, 0) });
         DockPanel.SetDock(foot, Dock.Bottom);
         dock.Children.Add(foot);
@@ -345,8 +352,13 @@ public sealed partial class MainWindow : Window
 
     internal static Border Pill(string text, string kind) => new() { Classes = { "pill", kind }, Child = new TextBlock { Text = text } };
 
+    /// <summary>Windows won't let a Store app restart itself as administrator, but the person can start it that way.</summary>
+    private const string StoreAdminTip = "To remove programs installed for all users, right-click pxd Uninstaller in Start and choose Run as administrator.";
+
     public void ShowNotice(string text, bool good = false, string? action = null, Action? act = null)
     {
+        if (action == "Restart as administrator" && pxdStandard.pxdStore.IsPackaged)
+            (text, action, act) = (text + " " + StoreAdminTip, null, null);
         _notice.Background = Brush(good ? "#0C2A1D" : "#2A2210");
         _notice.BorderBrush = Brush(good ? "#146B44" : "#7A5A1A");
         _noticeText.Foreground = Brush(good ? "#7DF5BC" : "#F5C97A");

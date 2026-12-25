@@ -114,7 +114,7 @@ public sealed class Places
         }
 
         if (full.Length <= 3) return true;   // C:\
-        if (Within(full, Windows)) return true;
+        if (Within(full, Windows)) return !IsPrefetchFile(full);
         string[] exact =
         [
             ProgramFiles, ProgramFilesX86, CommonFiles, CommonFilesX86, ProgramData, AppData, LocalAppData, LocalLow, LocalPrograms,
@@ -131,6 +131,11 @@ public sealed class Places
         // Anything holding one of the roots (C:\Users, C:\Users\me\AppData…) is protected too.
         return exact.Any(e => e.Length > 0 && Within(e, full) && !e.Equals(full, StringComparison.OrdinalIgnoreCase));
     }
+
+    /// <summary>One .pf file right inside Windows\Prefetch: a cache of how a program starts, which Windows makes again when it's needed.</summary>
+    private bool IsPrefetchFile(string full) =>
+        full.EndsWith(".pf", StringComparison.OrdinalIgnoreCase)
+        && string.Equals(Path.GetDirectoryName(full), Path.Combine(Windows, "Prefetch"), StringComparison.OrdinalIgnoreCase);
 
     /// <summary>True when <paramref name="path"/> is <paramref name="folder"/> or inside it.</summary>
     public static bool Within(string path, string folder)

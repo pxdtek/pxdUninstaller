@@ -49,6 +49,13 @@ internal static class SelfTest
             await Placement();
             var feedback = Feedback.SelfTest(Dir!);
             Check("Send feedback: window drawn, ticket sent to a stand-in desk", feedback.Ok, feedback.Detail);
+            foreach (var (name, ok, detail) in SelfTestStore.Run(Dir!, () =>
+            {
+                var w = OffScreen();
+                w.ShowNotice("Needs administrator rights.", action: "Restart as administrator", act: () => { });
+                return w;
+            }, true))
+                Check(name, ok, detail);
             SingleInstanceCheck();
             await UpdateChecks();
         }
@@ -164,6 +171,11 @@ internal static class SelfTest
         foreach (var g in apps.GroupBy(a => a.Plan.Method).OrderByDescending(g => g.Count()))
             R.AppendLine($"       {g.Key}: {g.Count()}");
         File.WriteAllLines(Path.Combine(Dir!, "apps.txt"), apps.Select(a => $"{a.Name} | {a.Version} | {a.Publisher} | {a.Plan.Method} | quiet={a.Plan.CanQuiet} | {a.InstallLocation} | {a.Id}"));
+
+        var win = Places.Current.Windows;
+        Check("In the Windows folder only single prefetch files may go", !Places.Current.IsProtected(Path.Combine(win, "Prefetch", "APP.EXE-12345678.pf"))
+                                                                         && new[] { "Prefetch", @"Prefetch\Layout.ini", @"Prefetch\sub\a.pf", @"System32\a.pf", "a.pf", "System32" }.All(x => Places.Current.IsProtected(Path.Combine(win, x)))
+                                                                         && Places.Current.IsProtected(Path.Combine(win, "Prefetch", "..", "System32", "drivers")));
 
         // Leftovers of a few programs: only looked at, never removed.
         var sample = apps.Where(a => a.Kind == AppKind.Program && a.InstallLocation.Length > 0 && Directory.Exists(a.InstallLocation)).Take(6).ToList();
